@@ -5,3 +5,4 @@ preview.html
 samples/**
 node_modules/**
 **/*.map
+.tmp*/**

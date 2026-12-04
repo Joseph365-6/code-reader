@@ -204,5 +204,13 @@
   "scripts": {
     "package": "npx --yes @vscode/vsce package --no-dependencies"
   },
-  "devDependencies": {}
+  "devDependencies": {},
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Joseph365-6/code-reader.git"
+  },
+  "homepage": "https://github.com/Joseph365-6/code-reader",
+  "bugs": {
+    "url": "https://github.com/Joseph365-6/code-reader/issues"
+  }
 }
