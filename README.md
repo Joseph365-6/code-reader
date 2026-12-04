@@ -49,7 +49,7 @@
 
 ```bash
 npm i -g @vscode/vsce
-vsce package --no-dependencies      # 生成 code-reader-0.0.1.vsix
+vsce package --no-dependencies      # 生成 code-reader-0.0.4.vsix
 ```
 
 - VS Code：扩展面板右上角 `...` → **从 VSIX 安装**
@@ -86,6 +86,7 @@ code-reader/
 │  └─ main.js            # webview：伪源码渲染+滚动、分页算法、翻页交互
 ├─ resources/icon.svg    # 活动栏图标
 ├─ samples/古文三篇.txt   # 测试用书
+├─ assets/               # 打赏二维码（支付宝 / 微信）
 └─ preview.html          # 浏览器里直接看效果（含模拟编辑器外壳）
 ```
 
@@ -97,10 +98,31 @@ code-reader/
 
 **滚动**：源码按视口高度复制多份（首尾完全相同），到一份的高度就取模归零，视觉上无缝循环。间断模式用一条 `setTimeout` 链驱动，每次触发写一个 `translate3d` 目标值，由 CSS transition（约 360ms 缓出）把小位移补成"轻轻一滑"；连续模式才用 `requestAnimationFrame`。回卷那一跳会临时关掉 transition，避免整屏倒着滑回去。
 
-**伪装细节**：面板背景、字体、行号颜色全部取自 VS Code 主题变量；阅读区高度只占 60%，上方永远留一段正在滚动的代码。标题栏视图名固定为 `Source`。
+**伪装细节**：面板背景、字体、行号颜色全部取自 VS Code 主题变量；阅读区默认占 60%（可拖动顶边调整，16%–90%），上方永远留一段正在滚动的代码。标题栏视图名固定为 `Source`。
+
+## 隐私
+
+只读你主动选择的本地 `txt`，不联网、不上传、不收集任何数据。字号和阅读区比例只存在本机 VS Code 的全局状态里。
 
 ## 已知取舍
 
 - 只读 `txt`；上限 12MB（超过会被截断）。
-- 阅读面板高度固定 60%，暂不支持拖动调整。
-- 回溯只在本次会话的位置栈内有效；窗口尺寸变化后会从当前断点重新排版（阅读位置不丢，但页边界会重算）。
+- 阅读区高度可在 16%–90% 之间拖动调整，双击顶边复位到 60%；比例存在扩展的全局状态里，下次打开保持。
+- 整本书会预排成页数组，翻页直接按下标取；窗口尺寸或字号变化后按当前阅读位置重新分页——阅读位置不丢，但页边界会重算，页码也会跟着变。
+
+## 支持一下
+
+如果这玩意儿让你摸鱼更丝滑了，可以请作者喝杯咖啡 ☕
+
+<table align="center">
+  <tr>
+    <td align="center">
+      <img src="assets/alipay.jpg" width="230" alt="支付宝收款码" /><br />
+      <b>支付宝</b>
+    </td>
+    <td align="center">
+      <img src="assets/wechat.jpg" width="230" alt="微信收款码" /><br />
+      <b>微信支付</b>
+    </td>
+  </tr>
+</table>

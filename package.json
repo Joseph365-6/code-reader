@@ -2,7 +2,7 @@
   "name": "code-reader",
   "displayName": "Code Reader · 源码阅读器",
   "description": "侧边栏伪装成源码的本地 txt 阅读器：源码缓慢上滚，鼠标悬浮下半区显示书籍内容，支持上下翻页与字号调节。",
-  "version": "0.0.3",
+  "version": "0.0.4",
   "publisher": "xspark",
   "license": "MIT",
   "engines": {
