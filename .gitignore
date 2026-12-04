@@ -1,0 +1,12 @@
+# 临时文件
+.tmp*/
+.tmp-*
+*.png.tmp
+
+# 依赖与构建
+node_modules/
+*.vsix
+
+# 编辑器/系统
+.DS_Store
+Thumbs.db
