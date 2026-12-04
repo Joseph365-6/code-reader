@@ -1,0 +1,7 @@
+.vscode/**
+.tmp-test/**
+.tmp-shot*.png
+preview.html
+samples/**
+node_modules/**
+**/*.map

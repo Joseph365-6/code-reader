@@ -1,0 +1,280 @@
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+body {
+  background: var(--vscode-editor-background, #1e1e1e);
+  color: var(--vscode-editor-foreground, #d4d4d4);
+  font-family: var(--vscode-editor-font-family, Consolas, "Courier New", monospace);
+  -webkit-font-smoothing: antialiased;
+}
+
+#app {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: inherit;
+  --panel-h: 60%;
+}
+
+body.resizing {
+  cursor: ns-resize;
+}
+
+body.resizing * {
+  user-select: none;
+}
+
+/* ---------------- 伪源码区 ---------------- */
+
+#code {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+#codeInner {
+  will-change: transform;
+  font-size: var(--code-font-size, 11px);
+  line-height: 1.55;
+}
+
+.cl {
+  display: flex;
+  align-items: flex-start;
+  white-space: pre;
+  height: 1.55em;
+}
+
+.ln {
+  flex: 0 0 2.9em;
+  width: 2.9em;
+  text-align: right;
+  padding-right: 1em;
+  color: var(--vscode-editorLineNumber-foreground, #6e7681);
+  user-select: none;
+}
+
+.cd {
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: pre;
+  overflow: hidden;
+  text-overflow: clip;
+}
+
+/* 语法着色：暗色（接近 Dark+） */
+body[data-theme="dark"] .t-cm { color: #6a9955; }
+body[data-theme="dark"] .t-str { color: #ce9178; }
+body[data-theme="dark"] .t-kw { color: #569cd6; }
+body[data-theme="dark"] .t-num { color: #b5cea8; }
+body[data-theme="dark"] .t-tag { color: #4ec9b0; }
+body[data-theme="dark"] .t-fn { color: #dcdcaa; }
+
+/* 语法着色：亮色（接近 Light+） */
+body[data-theme="light"] .t-cm { color: #008000; }
+body[data-theme="light"] .t-str { color: #a31515; }
+body[data-theme="light"] .t-kw { color: #0000ff; }
+body[data-theme="light"] .t-num { color: #098658; }
+body[data-theme="light"] .t-tag { color: #800000; }
+body[data-theme="light"] .t-fn { color: #795e26; }
+
+/* ---------------- 阅读面板 ---------------- */
+
+#panel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--panel-h);
+  display: flex;
+  flex-direction: column;
+  padding: 10px 12px 3px;
+  background: var(--vscode-editor-background, #1e1e1e);
+  border-top: 1px solid var(--vscode-editorWidget-border, rgba(128, 128, 128, 0.28));
+  box-shadow: 0 -10px 24px -16px rgba(0, 0, 0, 0.7);
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+  transition: opacity 0.16s ease, transform 0.16s ease;
+  z-index: 5;
+}
+
+#panel.show {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+#bookBody {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  word-break: break-word;
+}
+
+#footer {
+  flex: 0 0 auto;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--vscode-font-family, sans-serif);
+  font-size: 10px;
+  color: var(--vscode-descriptionForeground, #8a8a8a);
+  opacity: 0.72;
+}
+
+#footerTitle {
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#footerNum {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-variant-numeric: tabular-nums;
+  cursor: text;
+  border-radius: 3px;
+  padding: 0 2px;
+  transition: color 0.12s ease;
+}
+
+#footerNum:hover {
+  color: var(--vscode-foreground, #ddd);
+}
+
+#pageInput {
+  box-sizing: border-box;
+  width: calc(2ch + 6px);
+  padding: 0 2px 1px;
+  border: 1px solid transparent;
+  border-bottom-color: rgba(138, 138, 138, 0.55);
+  border-radius: 2px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+  text-align: right;
+  outline: none;
+  cursor: text;
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+
+#footerNum:hover #pageInput {
+  background: var(--vscode-toolbar-hoverBackground, rgba(128, 128, 128, 0.16));
+  border-color: var(--vscode-input-border, rgba(128, 128, 128, 0.45));
+  border-bottom-color: var(--vscode-focusBorder, #7c9fbd);
+}
+
+#pageInput:focus {
+  background: var(--vscode-input-background, rgba(128, 128, 128, 0.18));
+  border-color: var(--vscode-focusBorder, #007fd4);
+  border-bottom-color: var(--vscode-focusBorder, #007fd4);
+  color: var(--vscode-input-foreground, inherit);
+  cursor: text;
+}
+
+#pageTotal {
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* 焦点在页码输入框上时页脚不要再半透明，否则看不清输入内容 */
+#footer:focus-within {
+  opacity: 1;
+  color: var(--vscode-foreground, #ccc);
+}
+
+/* ---------------- 正文排版（页面与量测器共用） ---------------- */
+
+#bookBody p,
+#measurer p {
+  margin: 0;
+  padding: 0 0 0.62em;
+  text-indent: 2em;
+}
+
+#bookBody p.cont,
+#measurer p.cont {
+  text-indent: 0;
+}
+
+#bookBody p.h,
+#measurer p.h {
+  text-indent: 0;
+  text-align: center;
+  font-weight: 600;
+  padding: 0.55em 0 0.75em;
+}
+
+#bookBody p.ph {
+  text-indent: 0;
+  color: var(--vscode-descriptionForeground, #8a8a8a);
+  font-family: var(--vscode-font-family, sans-serif);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+/* 离屏量测器：宽度与正文字号由 JS 同步 */
+#measurer {
+  position: absolute;
+  left: -20000px;
+  top: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* ---------------- 分割线（拖动改变阅读区高度） ---------------- */
+
+#splitter {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: var(--panel-h);
+  height: 11px;
+  margin-bottom: -6px;
+  z-index: 6;
+  cursor: ns-resize;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s ease;
+  touch-action: none;
+}
+
+#app.reading #splitter {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+#splitter::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 5px;
+  height: 1px;
+  background: var(--vscode-focusBorder, #7c7c7c);
+  opacity: 0;
+  transition: opacity 0.12s ease, box-shadow 0.12s ease;
+}
+
+#splitter:hover::before,
+body.resizing #splitter::before {
+  opacity: 0.55;
+  box-shadow: 0 0 6px 0 var(--vscode-focusBorder, #7c7c7c);
+}

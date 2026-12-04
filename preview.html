@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Code Reader · 效果预览</title>
+<link rel="stylesheet" href="media/style.css" />
+<script>if (/[?&]static=1/.test(location.search)) document.documentElement.className = 'static';</script>
+<style>
+  html.static #panel { transition: none !important; }
+</style>
+<style>
+  html, body {
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: #f3f3f3;
+    font-family: -apple-system, BlinkMacSystemFont, "Microsoft YaHei", sans-serif;
+  }
+  .shell { display: flex; height: 100vh; }
+
+  /* 活动栏 */
+  .activity {
+    width: 48px;
+    flex: 0 0 48px;
+    background: #2c2c2c;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 10px;
+    gap: 6px;
+  }
+  .activity .ico {
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #8c8c8c;
+    position: relative;
+  }
+  .activity .ico svg { width: 22px; height: 22px; }
+  .activity .ico.active { color: #ffffff; }
+  .activity .ico.active::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 6px; bottom: 6px;
+    width: 2px;
+    background: #ffffff;
+  }
+  .activity .spacer { flex: 1; }
+
+  /* 侧边栏（webview 容器） */
+  .sidebar {
+    width: 330px;
+    flex: 0 0 330px;
+    background: #1e1e1e;
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid #303030;
+  }
+  .sidebar-head {
+    height: 35px;
+    flex: 0 0 35px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 10px 0 14px;
+    background: #252526;
+    color: #b9b9b9;
+    font-size: 11px;
+    letter-spacing: .06em;
+  }
+  .sidebar-head .acts { display: flex; gap: 8px; opacity: .75; }
+  .sidebar-head .acts svg { width: 14px; height: 14px; }
+
+  .webview {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    background: #1e1e1e;
+    --vscode-editor-background: #1e1e1e;
+    --vscode-editor-foreground: #d4d4d4;
+    --vscode-editorLineNumber-foreground: #6e7681;
+    --vscode-descriptionForeground: #8a8a8a;
+    --vscode-editorWidget-border: #3a3a3a;
+    --vscode-font-family: -apple-system, "Microsoft YaHei", sans-serif;
+  }
+
+  /* 右侧模拟编辑器 */
+  .editor {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    background: #ffffff;
+    min-width: 0;
+  }
+  .tabs {
+    height: 35px;
+    flex: 0 0 35px;
+    display: flex;
+    align-items: stretch;
+    background: #ececec;
+    border-bottom: 1px solid #e0e0e0;
+  }
+  .tab {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 16px;
+    font-size: 12px;
+    color: #4d4d4d;
+    background: #ffffff;
+    border-right: 1px solid #e0e0e0;
+  }
+  .tab .dot { width: 8px; height: 8px; border-radius: 50%; background: #3b82f6; }
+  .editor-body {
+    flex: 1 1 auto;
+    overflow: hidden;
+    padding: 10px 0 0 0;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 12px;
+    line-height: 1.65;
+    color: #24292f;
+    background: #ffffff;
+  }
+  .eline { display: flex; white-space: pre; }
+  .eline .n {
+    flex: 0 0 46px;
+    text-align: right;
+    padding-right: 14px;
+    color: #b0b7bf;
+    user-select: none;
+  }
+  .eline .c { color: #24292f; }
+  .eline .k { color: #0550ae; }
+  .eline .s { color: #0a3069; }
+  .eline .m { color: #6e7781; }
+
+  .hint {
+    position: fixed;
+    right: 18px;
+    bottom: 14px;
+    background: rgba(20, 20, 20, .82);
+    color: #e9e9e9;
+    font-size: 11.5px;
+    line-height: 1.7;
+    padding: 8px 12px;
+    border-radius: 6px;
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="activity">
+    <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 4h9l5 5v11H5z"/><path d="M14 4v5h5"/></svg></div>
+    <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="6"/><path d="M15.5 15.5 20 20"/></svg></div>
+    <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 3v12a3 3 0 0 0 3 3h9"/><path d="M18 21V9a3 3 0 0 0-3-3H6"/></svg></div>
+    <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/></svg></div>
+    <div class="spacer"></div>
+    <div class="ico active">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M8.6 6.4 3.6 12l5 5.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M15.4 6.4 20.4 12l-5 5.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M10.6 9.6h2.8M10.6 12h2.8M10.6 14.4h2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+    </div>
+  </div>
+
+  <div class="sidebar">
+    <div class="sidebar-head">
+      <span>SOURCE</span>
+      <span class="acts">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 4h9l5 5v11H5z"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 12h16M12 4v16"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 12h16"/></svg>
+      </span>
+    </div>
+    <div class="webview">
+      <div id="app">
+        <div id="code"><div id="codeInner"></div></div>
+        <div id="panel">
+          <div id="bookBody"></div>
+          <div id="footer">
+            <span id="footerTitle"></span>
+            <span id="footerNum" title="点击页码输入，回车跳转（Esc 取消）"><input id="pageInput" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" maxlength="6" aria-label="页码" /><span id="pageTotal"></span></span>
+          </div>
+        </div>
+        <div id="splitter" title="拖动调整阅读区高度，双击复位"></div>
+        <div id="measurer"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="editor">
+    <div class="tabs">
+      <div class="tab"><span class="dot"></span>CommandPalette.tsx</div>
+    </div>
+    <div class="editor-body" id="fakeEditor"></div>
+  </div>
+</div>
+
+<div class="hint">把鼠标移到左侧栏下半部分 · 拖动分割线调高度 · ↑ ↓ 翻页 · 点右下角页码可直接输入跳转</div>
+
+<script>
+  window.__CODE_READER_INIT__ = {
+    theme: 'dark',
+    visible: /[?&]hover=1/.test(location.search),
+    title: '古文三篇',
+    settings: { codeFontSize: parseInt((location.search.match(/[?&]codefont=(\d+)/) || [0, 11])[1], 10), bookFontSize: parseInt((location.search.match(/[?&]bookfont=(\d+)/) || [0, 14])[1], 10), scrollMode: /[?&]mode=smooth/.test(location.search) ? 'smooth' : 'step', scrollSpeed: 3, stepPixels: 6, stepInterval: 3000, lineHeight: 1.8 },
+    text: "《桃花源记》\n\n晋太元中，武陵人捕鱼为业。缘溪行，忘路之远近。忽逢桃花林，夹岸数百步，中无杂树，芳草鲜美，落英缤纷。渔人甚异之，复前行，欲穷其林。\n\n林尽水源，便得一山，山有小口，仿佛若有光。便舍船，从口入。初极狭，才通人。复行数十步，豁然开朗。土地平旷，屋舍俨然，有良田、美池、桑竹之属。阡陌交通，鸡犬相闻。其中往来种作，男女衣着，悉如外人。黄发垂髫，并怡然自乐。\n\n见渔人，乃大惊，问所从来。具答之。便要还家，设酒杀鸡作食。村中闻有此人，咸来问讯。自云先世避秦时乱，率妻子邑人来此绝境，不复出焉，遂与外人间隔。问今是何世，乃不知有汉，无论魏晋。此人一一为具言所闻，皆叹惋。余人各复延至其家，皆出酒食。停数日，辞去。此中人语云：不足为外人道也。\n\n既出，得其船，便扶向路，处处志之。及郡下，诣太守，说如此。太守即遣人随其往，寻向所志，遂迷，不复得路。\n\n南阳刘子骥，高尚士也，闻之，欣然规往。未果，寻病终。后遂无问津者。\n\n《岳阳楼记》\n\n庆历四年春，滕子京谪守巴陵郡。越明年，政通人和，百废具兴，乃重修岳阳楼，增其旧制，刻唐贤今人诗赋于其上，属予作文以记之。\n\n予观夫巴陵胜状，在洞庭一湖。衔远山，吞长江，浩浩汤汤，横无际涯，朝晖夕阴，气象万千，此则岳阳楼之大观也，前人之述备矣。然则北通巫峡，南极潇湘，迁客骚人，多会于此，览物之情，得无异乎？\n\n若夫淫雨霏霏，连月不开，阴风怒号，浊浪排空，日星隐曜，山岳潜形，商旅不行，樯倾楫摧，薄暮冥冥，虎啸猿啼。登斯楼也，则有去国怀乡，忧谗畏讥，满目萧然，感极而悲者矣。\n\n至若春和景明，波澜不惊，上下天光，一碧万顷，沙鸥翔集，锦鳞游泳，岸芷汀兰，郁郁青青。而或长烟一空，皓月千里，浮光跃金，静影沉璧，渔歌互答，此乐何极！登斯楼也，则有心旷神怡，宠辱偕忘，把酒临风，其喜洋洋者矣。\n\n嗟夫！予尝求古仁人之心，或异二者之为，何哉？不以物喜，不以己悲，居庙堂之高则忧其民，处江湖之远则忧其君。是进亦忧，退亦忧。然则何时而乐耶？其必曰“先天下之忧而忧，后天下之乐而乐”乎！噫！微斯人，吾谁与归？时六年九月十五日。\n\n《醉翁亭记》\n\n环滁皆山也。其西南诸峰，林壑尤美，望之蔚然而深秀者，琅琊也。山行六七里，渐闻水声潺潺，而泻出于两峰之间者，酿泉也。峰回路转，有亭翼然临于泉上者，醉翁亭也。作亭者谁？山之僧智仙也。名之者谁？太守自谓也。太守与客来饮于此，饮少辄醉，而年又最高，故自号曰醉翁也。醉翁之意不在酒，在乎山水之间也。山水之乐，得之心而寓之酒也。\n\n若夫日出而林霏开，云归而岩穴暝，晦明变化者，山间之朝暮也。野芳发而幽香，佳木秀而繁阴，风霜高洁，水落而石出者，山间之四时也。朝而往，暮而归，四时之景不同，而乐亦无穷也。\n\n至于负者歌于途，行者休于树，前者呼，后者应，伛偻提携，往来而不绝者，滁人游也。临溪而渔，溪深而鱼肥，酿泉为酒，泉香而酒洌，山肴野蔌，杂然而前陈者，太守宴也。宴酣之乐，非丝非竹，射者中，弈者胜，觥筹交错，起坐而喧哗者，众宾欢也。苍颜白发，颓然乎其间者，太守醉也。\n\n已而夕阳在山，人影散乱，太守归而宾客从也。树林阴翳，鸣声上下，游人去而禽鸟乐也。然而禽鸟知山林之乐，而不知人之乐；人知从太守游而乐，而不知太守之乐其乐也。醉能同其乐，醒能述以文者，太守也。太守谓谁？庐陵欧阳修也。\n"
+  };
+
+  // ?big=N 把书重复 N 遍，用于测试长书分页
+  (function () {
+    var bm = location.search.match(/[?&]big=(\d+)/);
+    if (!bm) return;
+    var init = window.__CODE_READER_INIT__;
+    var rep = parseInt(bm[1], 10) || 1;
+    init.text = new Array(rep + 1).join(init.text + '\n\n');
+    init.title = init.title + ' ×' + rep;
+  })();
+
+  // 右侧模拟编辑器内容（纯装饰）
+  const FAKE = [
+    [' 100', '        &lt;Listbox className="max-h-[320px] overflow-y-auto py-[6px]"&gt;'],
+    [' 101', '          {results.length === 0 &amp;&amp; ('],
+    [' 102', '            &lt;p className="px-[14px] py-[10px] text-[13px]"&gt;'],
+    [' 103', '              没有匹配的结果'],
+    [' 104', '            &lt;/p&gt;'],
+    [' 105', '          )}'],
+    [' 106', '          {groups.map(([name, list]) =&gt; ('],
+    [' 107', '            &lt;section key={name} className="py-[4px]"&gt;'],
+    [' 108', '              &lt;h4 className="px-[14px] py-[4px]"&gt;'],
+    [' 109', '                {name}'],
+    [' 110', '              &lt;/h4&gt;'],
+    [' 111', '              {list.map((item) =&gt; {'],
+    [' 112', '                const index = results.indexOf(item);'],
+    [' 113', '                return ('],
+    [' 114', '                  &lt;button'],
+    [' 115', '                    key={item.id}'],
+    [' 116', '                    onMouseEnter={() =&gt; setActive(index)}'],
+    [' 117', '                    onClick={() =&gt; commit(index)}'],
+    [' 118', '                    className="flex w-full items-center gap-[10px]"'],
+    [' 119', '                  &gt;'],
+    [' 120', '                    &lt;span className="flex-1 truncate"&gt;'],
+    [' 121', '                      {item.label}'],
+  ];
+  document.getElementById('fakeEditor').innerHTML = FAKE.map(function (row) {
+    return '<div class="eline"><span class="n">' + row[0] + '</span><span class="c">' + row[1] + '</span></div>';
+  }).join('');
+</script>
+<script src="media/main.js"></script>
+<script>
+  // ?earlygoto=N 在分页还没跑完时就跳页，用于验证 pending 分支
+  (function () {
+    var em = location.search.match(/[?&]earlygoto=(\d+)/);
+    if (!em) return;
+    setTimeout(function () {
+      var pin = document.getElementById('pageInput');
+      document.getElementById('footerNum').dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));
+      pin.value = em[1];
+      pin.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+      document.title = 'EARLY ' + JSON.stringify({
+        pending: window.__CR.pendingPage,
+        paginating: window.__CR.paginating,
+        pages: window.__CR.pages.length,
+        input: pin.value
+      });
+    }, 0);
+  })();
+</script>
+<script>
+  if (/[?&]debug=1/.test(location.search)) {
+    setTimeout(function () {
+      var r = function (el) { var b = el.getBoundingClientRect(); return { w: Math.round(b.width), h: Math.round(b.height), top: Math.round(b.top) }; };
+      var readPage = function () {
+        return (document.getElementById('pageInput') || {}).value || '';
+      };
+      var readTotal = function () {
+        return (document.getElementById('pageTotal') || {}).textContent || '';
+      };
+      var body = document.getElementById('bookBody');
+      var panel = document.getElementById('panel');
+      var info = {
+        win: [window.innerWidth, window.innerHeight],
+        panel: r(panel),
+        body: r(body),
+        bodyScroll: body.scrollHeight,
+        paras: document.querySelectorAll('#bookBody p').length,
+        footer: readPage() + ' ' + readTotal(),
+        firstText: (body.firstChild && body.firstChild.textContent || '').slice(0, 20),
+      };
+      var pre = document.createElement('pre');
+      pre.id = 'dbg';
+      setTimeout(function () {
+        var sp = document.getElementById('splitter');
+        function doDrag(dy) {
+          var r0 = sp.getBoundingClientRect();
+          var y0 = r0.top + 5;
+          var ev = function (type, y) {
+            sp.dispatchEvent(new PointerEvent(type, {
+              bubbles: true, cancelable: true, pointerId: 1, clientX: 10, clientY: y
+            }));
+          };
+          ev('pointerdown', y0);
+          ev('pointermove', y0 + dy);
+          ev('pointerup', y0 + dy);
+          info.panelHAfterDrag = Math.round(document.getElementById('panel').getBoundingClientRect().height);
+        }
+        var dm = location.search.match(/[?&]drag=(-?\d+)/);
+        if (dm) doDrag(parseInt(dm[1], 10));
+
+        var m = location.search.match(/[?&]flip=(-?\d+)/);
+        var n = m ? parseInt(m[1], 10) : 0;
+        for (var i = 0; i < Math.abs(n); i++) {
+          window.dispatchEvent(new KeyboardEvent('keydown', {
+            key: n > 0 ? 'ArrowDown' : 'ArrowUp',
+            bubbles: true,
+            cancelable: true
+          }));
+        }
+        info.footerBeforePostDrag = readPage() + ' ' + readTotal();
+
+        var gm = location.search.match(/[?&]goto=(\d+)/);
+        if (gm) {
+          var pin = document.getElementById('pageInput');
+          document.getElementById('footerNum').dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));
+          info.pagesAtJump = window.__CR ? window.__CR.pages.length : -1;
+          info.paginatingAtJump = window.__CR ? window.__CR.paginating : null;
+          pin.value = gm[1];
+          pin.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+          info.focusedAfterEnter = document.activeElement === pin;
+          info.gotoValue = pin.value;
+          info.pageIndex = window.__CR ? window.__CR.pageIndex : -1;
+          info.pagesLen = window.__CR ? window.__CR.pages.length : -1;
+        }
+
+        if (/[?&]focuspage=1/.test(location.search)) {
+          var fp = document.getElementById('pageInput');
+          document.getElementById('footerNum').dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));
+          fp.focus();
+          fp.select();
+          pre.textContent = 'DEBUGJSON:' + JSON.stringify(info);
+          document.body.appendChild(pre);
+          return;
+        }
+
+        var pd = location.search.match(/[?&]postdrag=(-?\d+)/);
+        if (pd) doDrag(parseInt(pd[1], 10));
+
+        info.footerAfter = readPage() + ' ' + readTotal();
+        info.firstTextAfter = (body.firstChild && body.firstChild.textContent || '').slice(0, 24);
+        info.bodyScrollAfter = body.scrollHeight;
+        info.clientH = body.clientHeight;
+        info.overflow = body.scrollHeight - body.clientHeight;
+        var ps = body.querySelectorAll('p');
+        info.tail = ps.length ? ps[ps.length - 1].textContent.slice(-26) : '';
+        info.count = ps.length;
+        // 采样源码滚动位移，验证「间断跳步」
+        var ci = document.getElementById('codeInner');
+        var samples = [];
+        var t0 = Date.now();
+        var iv = setInterval(function () {
+          var m2 = /translate3d\(0px,\s*(-?[\d.]+)px/.exec(ci.style.transform);
+          samples.push(m2 ? Math.round(parseFloat(m2[1])) : 0);
+          if (Date.now() - t0 > 6000) {
+            clearInterval(iv);
+            info.scrollSamples = samples;
+            info.scrollTransition = ci.style.transition;
+            pre.textContent = 'DEBUGJSON:' + JSON.stringify(info);
+            document.body.appendChild(pre);
+          }
+        }, 400);
+      }, 60);
+    }, 800);
+  }
+</script>
+</body>
+</html>

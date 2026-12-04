@@ -1,0 +1,208 @@
+{
+  "name": "code-reader",
+  "displayName": "Code Reader · 源码阅读器",
+  "description": "侧边栏伪装成源码的本地 txt 阅读器：源码缓慢上滚，鼠标悬浮下半区显示书籍内容，支持上下翻页与字号调节。",
+  "version": "0.0.3",
+  "publisher": "xspark",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.75.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "reader",
+    "txt",
+    "novel",
+    "sidebar",
+    "camouflage"
+  ],
+  "main": "./extension.js",
+  "activationEvents": [
+    "onView:codeReader.view"
+  ],
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "codeReaderContainer",
+          "title": "Code Reader",
+          "icon": "resources/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "codeReaderContainer": [
+        {
+          "type": "webview",
+          "id": "codeReader.view",
+          "name": "Source",
+          "icon": "resources/icon.svg",
+          "contextualTitle": "Code Reader"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "codeReader.selectBook",
+        "title": "选择书籍 (txt)",
+        "category": "Code Reader",
+        "icon": "$(book)"
+      },
+      {
+        "command": "codeReader.reloadBook",
+        "title": "重新加载当前书籍",
+        "category": "Code Reader",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "codeReader.fontIncrease",
+        "title": "增大书籍字号",
+        "category": "Code Reader",
+        "icon": "$(add)"
+      },
+      {
+        "command": "codeReader.fontDecrease",
+        "title": "减小书籍字号",
+        "category": "Code Reader",
+        "icon": "$(remove)"
+      },
+      {
+        "command": "codeReader.codeFontIncrease",
+        "title": "增大源码字号",
+        "category": "Code Reader"
+      },
+      {
+        "command": "codeReader.codeFontDecrease",
+        "title": "减小源码字号",
+        "category": "Code Reader"
+      },
+      {
+        "command": "codeReader.appearance",
+        "title": "调整外观（字号 / 阅读区高度）",
+        "category": "Code Reader",
+        "icon": "$(settings-gear)"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "codeReader.selectBook",
+          "when": "view == codeReader.view",
+          "group": "navigation@1"
+        },
+        {
+          "command": "codeReader.fontDecrease",
+          "when": "view == codeReader.view",
+          "group": "navigation@2"
+        },
+        {
+          "command": "codeReader.fontIncrease",
+          "when": "view == codeReader.view",
+          "group": "navigation@3"
+        },
+        {
+          "command": "codeReader.appearance",
+          "when": "view == codeReader.view",
+          "group": "navigation@4"
+        },
+        {
+          "command": "codeReader.reloadBook",
+          "when": "view == codeReader.view",
+          "group": "9_more@1"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "codeReader.reloadBook",
+          "when": "true"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Code Reader",
+      "properties": {
+        "codeReader.scrollMode": {
+          "type": "string",
+          "enum": [
+            "step",
+            "smooth"
+          ],
+          "enumDescriptions": [
+            "间断跳步：每隔一段（略带随机）时间往上挪几个像素，像人手滚了一下",
+            "连续匀速滚动：按 scrollSpeed 像素/秒平滑上移"
+          ],
+          "default": "step",
+          "description": "源码的滚动方式。"
+        },
+        "codeReader.stepPixels": {
+          "type": "number",
+          "default": 6,
+          "minimum": 1,
+          "maximum": 60,
+          "description": "间断模式每次上移的像素数（6 大约是一行的三分之一）。"
+        },
+        "codeReader.stepInterval": {
+          "type": "number",
+          "default": 3000,
+          "minimum": 400,
+          "maximum": 30000,
+          "description": "间断模式的间隔（毫秒），实际会在此基础上随机浮动 ±30%，避免节拍器感。"
+        },
+        "codeReader.scrollSpeed": {
+          "type": "number",
+          "default": 3,
+          "minimum": 0,
+          "maximum": 80,
+          "description": "连续模式下的滚动速度（像素/秒）。设为 0 则静止。"
+        },
+        "codeReader.codeFontSize": {
+          "type": "number",
+          "default": 11,
+          "minimum": 8,
+          "maximum": 24,
+          "description": "当 codeFontSync 为 fixed 时使用的源码字号（px）。"
+        },
+        "codeReader.bookFontSize": {
+          "type": "number",
+          "default": 14,
+          "minimum": 9,
+          "maximum": 40,
+          "description": "书籍正文的字号（px）。可在面板内按 Alt+= / Alt+- 实时调节。"
+        },
+        "codeReader.bookFontFamily": {
+          "type": "string",
+          "default": "\"Source Han Serif SC\", \"Noto Serif SC\", \"Songti SC\", SimSun, Georgia, serif",
+          "description": "书籍正文字体。喜欢无衬线可改成系统默认 UI 字体。"
+        },
+        "codeReader.bookLineHeight": {
+          "type": "number",
+          "default": 1.8,
+          "minimum": 1.2,
+          "maximum": 2.6,
+          "description": "书籍正文的行高倍数。"
+        },
+        "codeReader.codeFontSync": {
+          "type": "string",
+          "enum": [
+            "editor",
+            "book",
+            "fixed"
+          ],
+          "enumDescriptions": [
+            "跟随编辑器字号（editor.fontSize），伪装得最像",
+            "跟随书籍正文字号",
+            "固定为 codeReader.codeFontSize"
+          ],
+          "default": "editor",
+          "description": "源码伪装的字号来源。面板内 Alt+Shift+=/- 或外观面板里的 ±1 会作为相对偏移叠加。"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "package": "npx --yes @vscode/vsce package --no-dependencies"
+  },
+  "devDependencies": {}
+}
