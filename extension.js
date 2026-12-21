@@ -260,7 +260,7 @@ class ReaderViewProvider {
         await vscode.commands.executeCommand('codeReader.selectBook');
         break;
       case 'focus':
-        // 悬浮到阅读区时把焦点交给 webview，保证上下键可用（仅一次，避免抢焦点）
+        // 悬浮到阅读区时把焦点交给 webview，保证 W/S 翻页可用（仅一次，避免抢焦点）
         vscode.commands.executeCommand(`${VIEW_ID}.focus`).then(undefined, () => {});
         break;
       default:

@@ -1,7 +1,7 @@
 /* Code Reader —— 侧边栏 webview 逻辑
  * 1) 伪源码：语法着色 + 极慢向上滚动（无限循环）
  * 2) 悬浮下半区：浮出阅读面板，按窗口尺寸自动分页
- * 3) 上下键 / 滚轮翻页；Alt+=/- 调正文字号，Alt+Shift+=/- 调源码字号
+ * 3) W/S 键 / 滚轮翻页；Alt+=/- 调正文字号，Alt+Shift+=/- 调源码字号
  */
 (function () {
   'use strict';
@@ -789,10 +789,10 @@
         endPageInput();
         return;
       }
-      if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+      if (!e.altKey && !e.ctrlKey && !e.metaKey && (e.key === 'w' || e.key === 'W' || e.key === 's' || e.key === 'S')) {
         e.preventDefault();
         e.stopPropagation();
-        stepPageInput(e.key === 'ArrowUp' ? -1 : 1);
+        stepPageInput(e.key === 'w' || e.key === 'W' ? -1 : 1);
         return;
       }
       // 输入框里的其他按键不要触发全局翻页/调字号
@@ -871,7 +871,7 @@
     if (!state.pages.length || layoutKey() !== state.layoutKey || !state.total) {
       paginate(state.pos);
     }
-    // 悬浮到阅读区时把键盘焦点交给 webview，保证上下键可用（节流，避免反复抢焦点）
+    // 悬浮到阅读区时把键盘焦点交给 webview，保证 W/S 翻页可用（节流，避免反复抢焦点）
     const now = Date.now();
     if (!document.hasFocus() && now - lastFocusAsk > 1500) {
       lastFocusAsk = now;
@@ -1048,12 +1048,24 @@
       return;
     }
 
-    if (key === 'ArrowDown' || key === 'PageDown' || key === 'j') {
+    if (!e.altKey && !e.ctrlKey && !e.metaKey) {
+      if (key === 's' || key === 'S') {
+        e.preventDefault();
+        nextPage();
+        return;
+      }
+      if (key === 'w' || key === 'W') {
+        e.preventDefault();
+        prevPage();
+        return;
+      }
+    }
+    if (key === 'PageDown' || key === 'j') {
       e.preventDefault();
       nextPage();
       return;
     }
-    if (key === 'ArrowUp' || key === 'PageUp' || key === 'k') {
+    if (key === 'PageUp' || key === 'k') {
       e.preventDefault();
       prevPage();
       return;

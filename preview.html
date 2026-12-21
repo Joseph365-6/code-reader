@@ -197,7 +197,7 @@
   </div>
 </div>
 
-<div class="hint">把鼠标移到左侧栏下半部分 · 拖动分割线调高度 · ↑ ↓ 翻页 · 点右下角页码可直接输入跳转</div>
+<div class="hint">把鼠标移到左侧栏下半部分 · 拖动分割线调高度 · W S 翻页 · 点右下角页码可直接输入跳转</div>
 
 <script>
   window.__CODE_READER_INIT__ = {
@@ -312,7 +312,7 @@
         var n = m ? parseInt(m[1], 10) : 0;
         for (var i = 0; i < Math.abs(n); i++) {
           window.dispatchEvent(new KeyboardEvent('keydown', {
-            key: n > 0 ? 'ArrowDown' : 'ArrowUp',
+            key: n > 0 ? 's' : 'w',
             bubbles: true,
             cancelable: true
           }));
